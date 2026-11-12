@@ -46,6 +46,16 @@ except ImportError:
 logger = logging.getLogger()
 logger.setLevel(LOG_LEVEL)
 
+class Asset(BaseModel):
+    ticker: str
+    equity: float
+    max_drawdown_threshold: float
+    min_drawdown_threshold: float
+    
+assets = [
+    Asset(ticker="VWRPl_EQ", equity=10, max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5),
+    Asset(ticker="AAPL", equity=10, max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5)
+]
 
 class Settings(BaseSettings):
     api_domain: str
@@ -308,33 +318,6 @@ def log_order(
         return None
 
 
-def get_order_history(
-    table_name: str,
-    ticker: str,
-):
-    """Record executed trade entry with calculated quantity into DynamoDB."""
-
-    logger.info(
-        "[get_order_history] Retrieving trade, table: %s",
-        table_name,
-    )
-
-    now = datetime.now(timezone.utc)
-
-    try:
-        dynamodb = boto3.resource("dynamodb")
-        table = dynamodb.Table(table_name)
-        response = table.scan(FilterExpression=Attr("asset").eq(ticker))
-
-        return response.get("Items")
-    except Exception as e:
-        logger.error(
-            "[get_order_history] DynamoDB read failed: %s",
-            e,
-        )
-        return None
-
-
 def send_notification(
     recipient_email: str,
     ticker: str,
@@ -418,7 +401,33 @@ Order response:
         return None
 
 
-def get_last_trade_date(trades):
+def get_last_trade_date(
+    table_name: str,
+    ticker: str,
+):
+    """Record executed trade entry with calculated quantity into DynamoDB."""
+
+    logger.info(
+        "[get_last_trade_date] Retrieving trade, table: %s",
+        table_name,
+    )
+
+    now = datetime.now(timezone.utc)
+    trades = None
+
+    try:
+        dynamodb = boto3.resource("dynamodb")
+        table = dynamodb.Table(table_name)
+        response = table.scan(FilterExpression=Attr("asset").eq(ticker))
+
+        trades = response.get("Items")
+    except Exception as e:
+        logger.error(
+            "[get_last_trade_date] DynamoDB read failed: %s",
+            e,
+        )
+        trades = None
+    
     if not trades:
         return None
 
@@ -430,9 +439,82 @@ def get_last_trade_date(trades):
     return max(dates)
 
 
+def get_account_balance(api_domain: str, api_token: str, secret_token: str):
+    """Fetch account balance from Trading 212 API."""
+    logger.info(
+        "[get_account_balance] Fetching account balance",
+        extra={
+            "domain": api_domain,
+        },
+    )
+
+    credentials = f"{api_token}:{secret_token}"
+    token = base64.b64encode(credentials.encode("utf-8")).decode("utf-8")
+
+    headers = {
+        "Authorization": f"Basic {token}",
+        "Accept": "application/json",
+    }
+
+    url = urljoin(api_domain, "account/balance")
+
+    try:
+        request = Request(
+            url=url,
+            headers=headers,
+            method="GET",
+        )
+
+        with urlopen(
+            request,
+            timeout=10,
+            context=ssl_context,
+        ) as response:
+
+            res_body = response.read().decode("utf-8")
+
+            logger.info(
+                "[get_account_balance] SUCCESS",
+                extra={
+                    "domain": api_domain,
+                },
+            )
+
+            return json.loads(res_body) if res_body else None
+
+    except HTTPError as e:
+        error_body = e.read().decode("utf-8", errors="replace")
+
+        logger.error(
+            "[get_account_balance] Trading 212 HTTP %s: %s",
+            e.code,
+            error_body,
+        )
+
+        return None
+
+    except URLError as e:
+        logger.error(
+            "[get_account_balance] Network error: %s",
+            e,
+        )
+
+        return None
+
+    except Exception:
+        logger.exception("[get_account_balance] Unexpected error fetching account balance")
+
+        return None
+
 # ==========================================
 # # MAIN ORCHESTRATOR
 # ==========================================
+
+for asset in assets:
+    logger.info(
+        "Starting DCA execution for asset: %s",
+        asset.ticker,
+    )
 
 
 def dca():
@@ -443,7 +525,7 @@ def dca():
     logger.info("=" * 60)
 
     interval_days = 4
-    dca_multiple = 0
+    dca_multiple = 2
 
     settings = Settings(
         api_domain=T212_URL,
@@ -469,11 +551,8 @@ def dca():
         }
 
     # Check if asset has ben purchased in the last 7days
-    trade = get_order_history(settings.log_table, settings.ticker)
-    trade_df = pd.DataFrame(trade)
     now = datetime.now(timezone.utc)
-
-    last_trade_date = get_last_trade_date(trade)
+    last_trade_date = get_last_trade_date(settings.log_table, settings.ticker)
 
     if last_trade_date:
         time_diff = now - last_trade_date
