@@ -517,7 +517,7 @@ def dca_asset(asset: Asset, api_secret: APISecret, api_domain: str, api_endpoint
         (equity / current_price) if (current_price and current_price > 0) else 0.0
     )
 
-    calculated_quantity = round(equity / current_price, 6)
+    calculated_quantity = round(equity / current_price, 1)
     
     get_account_summary_result = get_account_summary(database=GLUE_DATABASE, s3_bucket=S3_BUCKET)
     if not get_account_summary_result:
@@ -551,7 +551,7 @@ def dca_asset(asset: Asset, api_secret: APISecret, api_domain: str, api_endpoint
 
     payload = {
         "ticker": asset.ticker,
-        "quantity": calculated_quantity,
+        "quantity": round(calculated_quantity, 6),
         "extendedHours": False,
     }
     
@@ -592,9 +592,9 @@ def dca_asset(asset: Asset, api_secret: APISecret, api_domain: str, api_endpoint
 
 assets = [
     Asset(ticker="VWRPl_EQ", equity=10, max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5),
-    Asset(ticker="IUSNd_EQ", equity=5, max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5),
-    Asset(ticker="IWSZl_EQ", equity=5, max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5),
-    Asset(ticker="VAGSl_EQ", equity=2.5, interval_days=20,max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5)
+    Asset(ticker="IUSNd_EQ", equity=1.5, max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5),
+    # Asset(ticker="IWSZl_EQ", equity=5, max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5),
+    # Asset(ticker="VAGSl_EQ", equity=2.5, interval_days=20,max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5)
 ]
   
 # ==========================================
