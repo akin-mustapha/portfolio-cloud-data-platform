@@ -25,7 +25,7 @@ docker tag portfolio-dev/t212-automation:latest 861580917950.dkr.ecr.eu-west-1.a
 
 ```sh
 docker build \
-  --platform linux/amd64 \
+  --platform linux/x86_64 \
   --provenance=false \
   --sbom=false \
   -t 861580917950.dkr.ecr.eu-west-1.amazonaws.com/portfolio-dev/t212-automation:latest .
