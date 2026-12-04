@@ -592,9 +592,9 @@ def dca_asset(asset: Asset, api_secret: APISecret, api_domain: str, api_endpoint
 
 assets = [
     Asset(ticker="VWRPl_EQ", equity=10, max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5),
-    Asset(ticker="IUSNd_EQ", equity=1.5, max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5),
-    # Asset(ticker="IWSZl_EQ", equity=5, max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5),
-    # Asset(ticker="VAGSl_EQ", equity=2.5, interval_days=20,max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5)
+    Asset(ticker="IUSNd_EQ", equity=5, max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5),
+    Asset(ticker="IWSZl_EQ", equity=5, max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5),
+    Asset(ticker="VAGSl_EQ", equity=2.5, interval_days=20,max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5)
 ]
   
 # ==========================================
