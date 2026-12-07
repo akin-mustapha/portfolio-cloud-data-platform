@@ -397,6 +397,13 @@ def send_notification(
     )
 
     # TODO: Better Notification summary, display successul and skipped trades(invalid tikcer, insufficient funds, etc)
+    
+    if len(dca_results) == 0:
+        logger.warning(
+            f"[{send_notification.__name__}] No successful trades to notify."
+        )
+        return None
+    
     asset_count = len(dca_results)
     total_equity = sum(result.get("equity", 0) for result in dca_results)
     min_equity = min(result.get("equity", float("inf")) for result in dca_results)
