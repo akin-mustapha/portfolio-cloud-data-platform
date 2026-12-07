@@ -50,7 +50,7 @@ module "schedule_midday" {
 
   flexible_time_window = "OFF"
 
-  schedule_expression          = "cron(20 13 ? * MON-FRI *)"
+  schedule_expression          = "cron(0 13 ? * MON-FRI *)"
   schedule_expression_timezone = "Europe/Dublin"
 
   // Need to update to step function
@@ -66,7 +66,7 @@ module "schedule_us_close" {
 
   flexible_time_window = "OFF"
 
-  schedule_expression          = "cron(30 16 ? * MON-FRI *)"
+  schedule_expression          = "cron(0 16 ? * MON-FRI *)"
   schedule_expression_timezone = "Europe/Dublin"
 
   // Need to update to step function
@@ -81,7 +81,7 @@ module "lambda_ingestion" {
   source = "./modules/lambda_function"
 
   function_name         = "${var.project_name}-${var.environment}-ingestion"
-  source_file           = "${path.root}/../portfolio/backend/t212_pipeline/data_ingestion.py"
+  source_file           = "${path.root}/../portfolio/pipeline/t212/data_ingestion.py"
   lambda_role_arn       = module.iam_role_lambda_ingestion.arn
   handler               = "data_ingestion.lambda_handler"
   runtime               = "python3.12"
@@ -104,7 +104,7 @@ module "lambda_transformation" {
   source = "./modules/lambda_function"
 
   function_name   = "${var.project_name}-${var.environment}-transformation"
-  source_file     = "${path.root}/../portfolio/backend/t212_pipeline/data_transformation.py"
+  source_file     = "${path.root}/../portfolio/pipeline/t212/data_transformation.py"
   lambda_role_arn = module.iam_role_lambda_transformation.arn
   handler         = "data_transformation.lambda_handler"
   runtime         = "python3.12"
@@ -130,7 +130,7 @@ module "lambda_processing" {
   source = "./modules/lambda_function"
 
   function_name   = "${var.project_name}-${var.environment}-processing"
-  source_file     = "${path.root}/../portfolio/backend/t212_pipeline/data_processing.py"
+  source_file     = "${path.root}/../portfolio/pipeline/t212/data_processing.py"
   lambda_role_arn = module.iam_role_lambda_processing.arn
   handler         = "data_processing.lambda_handler"
   runtime         = "python3.12"
