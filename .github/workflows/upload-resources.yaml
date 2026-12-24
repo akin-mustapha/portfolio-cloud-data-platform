@@ -1,0 +1,11 @@
+name: uplaod-resources
+on:
+  push
+permissions:
+  contents: read
+jobs:
+  Upload-Resources:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Test Action"
+
