@@ -7,6 +7,8 @@ from urllib.parse import urljoin
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 from uuid import uuid4
+from typing import List
+import yaml
 
 import awswrangler as wr
 import boto3
@@ -71,7 +73,7 @@ class Asset(BaseModel):
     ticker: str
     equity: float
     interval_days: int = 4
-    dca_multiple: float = 0.5
+    drawdown_multiple: float = 0.5
     max_drawdown_threshold: float
     min_drawdown_threshold: float
     
@@ -469,6 +471,18 @@ Change percentage range: {min_change_pct:.2f}% - {max_change_pct:.2f}%
         return None
 
 
+def load_dca_asset_config(bucket, key) -> List[Asset]:
+    """
+      Load dca configuration file
+    """
+    s3_client = boto3.client('s3')
+    
+    response = s3_client.get_object(Bucket=bucket, Key=key)
+    
+    dca_config = yaml.load(response["Body"].read(), Loader=yaml.Loader)
+    
+    return [Asset(**asset) for asset in dca_config.get("assets", {})]
+    
 def dca_asset(asset: Asset, api_secret: APISecret, api_domain: str, api_endpoint: str):
     
     now = datetime.now(timezone.utc)
@@ -597,12 +611,14 @@ def dca_asset(asset: Asset, api_secret: APISecret, api_domain: str, api_endpoint
     }
   
 
-assets = [
-    Asset(ticker="VWRPl_EQ", equity=10, max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5),
-    Asset(ticker="IUSNd_EQ", equity=5, max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5),
-    Asset(ticker="IWSZl_EQ", equity=5, max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5),
-    Asset(ticker="VAGSl_EQ", equity=2.5, interval_days=20,max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5)
-]
+# assets = [
+#     Asset(ticker="VWRPl_EQ", equity=15, max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5),
+#     Asset(ticker="IUSNd_EQ", equity=10, max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5),
+#     Asset(ticker="IWSZl_EQ", equity=10, max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5),
+#     Asset(ticker="EXH1_EQ", equity=10, interval_days=20,max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5),
+#     Asset(ticker="XLEP_EQ", equity=10, interval_days=20,max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5),
+#     Asset(ticker="VAGSl_EQ", equity=10, interval_days=20,max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5)
+# ]
   
 # ==========================================
 # # MAIN ORCHESTRATOR
@@ -633,7 +649,8 @@ def dca():
             "statusCode": 500,
             "body": "Failed to retrieve credentials",
         }
-
+        
+    assets = load_dca_asset_config(bucket=S3_BUCKET, key="resources/dca_configuration.yaml")
     results = []
     for asset in assets:
         logger.info(
