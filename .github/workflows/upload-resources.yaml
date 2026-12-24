@@ -3,22 +3,34 @@ on:
   push:
     paths: 
       - 'resources/**'
+
+permissions:
+  id-token: write   # needed for OIDC
+  contents: read
+
+env:
+  AWS_REGION: eu-west-1
+  S3_BUCKET: portfolio-dev-data-lake
+
 jobs:
   Upload-Resources:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
     steps:
-      - run: echo "Test Action"
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
-      - name: List changed files
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Upload changed files
         env: 
           BASE: ${{ github.event.before }}
         run: |
           git diff --name-only --diff-filter=ACMR "$BASE" HEAD -- resources/ > changed.txt
-
+          
           while IFS= read -r file; do
-            echo "Changed file: $file"
-          done < changed.txt
+                echo "Uploading: $file"
+                aws s3 cp "$file" "s3://$S3_BUCKET/$file"
+              done < changed.txt

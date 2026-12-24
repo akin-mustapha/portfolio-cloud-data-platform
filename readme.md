@@ -35,6 +35,11 @@ Data platform to ingest asset data from trading 212
 - Write, Plan, Apply
 - React Hook
 - Utility Class
+- OIDC
+
+## Activities
+
+- Create IAM role that GitHub Actions can assume (OIDC - OPEN IDENTITY CONNECT)
 
 ## TODO
 
