@@ -1,0 +1,22 @@
+assets:
+  - ticker: VWRPl_EQ
+    equity: 15
+    interval_days: 4
+    drawdown_multiple: 1.5
+    max_drawdown_threshold: -1.0
+    min_drawdown_threshold: -2.5
+
+  - ticker: IUSNd_EQ
+    equity: 10
+    interval_days: 4
+    drawdown_multiple: 1.5
+    max_drawdown_threshold: -1.0
+    min_drawdown_threshold: -2.5
+
+  - ticker: IWSZl_EQ
+    equity: 10
+    interval_days: 4
+    drawdown_multiple: 1.5
+    max_drawdown_threshold: -1.0
+    min_drawdown_threshold: -2.5
+    

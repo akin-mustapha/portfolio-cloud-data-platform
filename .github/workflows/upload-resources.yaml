@@ -1,11 +1,24 @@
 name: uplaod-resources
 on:
-  push
-permissions:
-  contents: read
+  push:
+    paths: 
+      - 'resources/**'
 jobs:
   Upload-Resources:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - run: echo "Test Action"
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: List changed files
+        env: 
+          BASE: ${{ github.event.before }}
+        run: |
+          git diff --name-only --diff-filter=ACMR "$BASE" HEAD -- resources/ > changed.txt
 
+          while IFS= read -r file; do
+            echo "Changed file: $file"
+          done < changed.txt
