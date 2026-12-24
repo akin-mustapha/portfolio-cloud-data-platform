@@ -11,6 +11,15 @@ Provider URL: https://token.actions.githubusercontent.com
 Audience: sts.amazonaws.com
 ```
 
+```txt
+
+aws iam create-open-id-connect-provider \
+  --url https://token.actions.githubusercontent.com \
+  --client-id-list sts.amazonaws.com
+```
+
+OpenIDConnectProviderArn": "arn:aws:iam::861580917950:oidc-provider/token.actions.githubusercontent.com
+
 **Create the role:**
 
 Go to IAM → Roles → Create role → Custom trust policy, and paste this, replacing the account ID, org and repo:
@@ -40,12 +49,14 @@ Create the role, then add this as an inline policy:
 
 ```json
 {
-  "Version": "2012-10-17",
-  "Statement": [{
-    "Effect": "Allow",
-    "Action": "s3:PutObject",
-    "Resource": "arn:aws:s3:::my-bucket-name/resources/*"
-  }]
+	"Version": "2012-10-17",
+	"Statement": [
+		{
+			"Effect": "Allow",
+			"Action": "s3:PutObject",
+			"Resource": "arn:aws:s3:::portfolio-dev-data-lake/resources/*"
+		}
+	]
 }
 ```
 
