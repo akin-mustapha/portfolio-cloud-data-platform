@@ -26,20 +26,25 @@ Go to IAM → Roles → Create role → Custom trust policy, and paste this, rep
 
 ```json
 {
-  "Version": "2012-10-17",
-  "Statement": [{
-    "Effect": "Allow",
-    "Principal": {
-      "Federated": "arn:aws:iam::861580917950:oidc-provider/token.actions.githubusercontent.com"
-    },
-    "Action": "sts:AssumeRoleWithWebIdentity",
-    "Condition": {
-      "StringEquals": {
-        "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-        "token.actions.githubusercontent.com:sub": "repo:akin-mustapha/portfolio-cloud-data-platform:ref:refs/heads/master"
-      }
-    }
-  }]
+	"Version": "2012-10-17",
+	"Statement": [
+		{
+			"Effect": "Allow",
+			"Principal": {
+				"Federated": "arn:aws:iam::861580917950:oidc-provider/token.actions.githubusercontent.com"
+			},
+			"Action": "sts:AssumeRoleWithWebIdentity",
+			"Condition": {
+				"StringEquals": {
+					"token.actions.githubusercontent.com:sub": [
+				          "repo:akin-mustapha@62252572/portfolio-cloud-data-platform@1334632232:ref:refs/heads/master",
+				          "repo:akin-mustapha@62252572/portfolio-cloud-data-platform@1334632232:ref:refs/heads/**"
+				        ],
+					"token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
+				}
+			}
+		}
+	]
 }
 ```
 
