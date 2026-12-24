@@ -37,8 +37,7 @@ Go to IAM → Roles → Create role → Custom trust policy, and paste this, rep
 			"Condition": {
 				"StringEquals": {
 					"token.actions.githubusercontent.com:sub": [
-				          "repo:akin-mustapha@62252572/portfolio-cloud-data-platform@1334632232:ref:refs/heads/master",
-				          "repo:akin-mustapha@62252572/portfolio-cloud-data-platform@1334632232:ref:refs/heads/**"
+				          "repo:akin-mustapha@62252572/portfolio-cloud-data-platform@1334632232:ref:refs/heads/main"
 				        ],
 					"token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
 				}

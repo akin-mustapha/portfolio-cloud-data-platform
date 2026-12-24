@@ -1,6 +1,7 @@
-name: uplaod-resources
+name: uplaod_resources
 on:
   push:
+    branches: ['main']
     paths: 
       - 'resources/**'
 
