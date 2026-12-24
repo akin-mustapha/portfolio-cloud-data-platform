@@ -532,7 +532,7 @@ def dca_asset(asset: Asset, api_secret: APISecret, api_domain: str, api_endpoint
     
     # 4. Prepare Order
     # Calculate expected quantity: Quantity = Equity Amount / Current Price
-    equity = asset.equity + (asset.equity * asset.dca_multiple)
+    equity = asset.equity + (asset.equity * asset.drawdown_multiple)
 
     calculated_quantity = (
         (equity / current_price) if (current_price and current_price > 0) else 0.0
@@ -650,7 +650,8 @@ def dca():
             "body": "Failed to retrieve credentials",
         }
         
-    assets = load_dca_asset_config(bucket=S3_BUCKET, key="resources/dca_configuration.yaml")
+    assets: List[Asset] = load_dca_asset_config(bucket=S3_BUCKET, key="resources/dca_configuration.yaml")
+    
     results = []
     for asset in assets:
         logger.info(
