@@ -49,6 +49,11 @@ import awswrangler as wr
 from awswrangler.exceptions import NoFilesFound
 
 import os
+# from dotenv import load_dotenv
+
+
+# load_dotenv(".env")
+
 
 ENVIRONMENT = os.getenv("ENVIRONMENT", "dev")
 S3_BUCKET = os.environ["S3_BUCKET"]
@@ -422,7 +427,7 @@ def lambda_handler(event, context):
 
 if __name__ == "__main__":
     event = {
-        "from_date": "2026-08-15",
-        "to_date": "2026-08-25",
+        "from_date": "2026-06-15",
+        "to_date": "2026-12-28",
     }
     main(event)

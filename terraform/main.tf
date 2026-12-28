@@ -19,6 +19,12 @@ module "data_lake" {
 
 // Secret Manager
 
+module "t212_dca_secret" {
+  source      = "./modules/secret_manager"
+  secret_name = "${var.environment}/${var.project_name}/trading-212-dca"
+
+}
+
 module "t212_secret" {
   source      = "./modules/secret_manager"
   secret_name = "${var.environment}/${var.project_name}/trading-212"
@@ -173,7 +179,7 @@ module "lambda_dca" {
     GLUE_DATABASE      = module.portfolio_database.name
     LOG_TABLE          = module.trade_log.name
     NOTIFICATION_EMAIL = "akinkunmimustapha1@gmail.com"
-    T212_SECRET_NAME   = "prod/financial/t212-dca-automation"
+    T212_SECRET_NAME   = module.t212_dca_secret.secret_name
     T212_URL           = "https://live.trading212.com/api/v0/"
     LOG_LEVEL          = "INFO"
 
@@ -205,21 +211,42 @@ module "alerts" {
 }
 
 // cloud watch alarm
-module "ingestion-errors" {
+# module "ingestion-errors" {
+#   source              = "./modules/cloud_watch_alarm"
+#   alarm_name          = "${var.project_name}-${var.environment}-ingestion-errors"
+#   comparison_operator = "GreaterThanThreshold"
+#   evaluation_periods  = 1
+#   metric_name         = "Errors"
+#   namespace           = "AWS/Lambda"
+#   period              = 300
+#   statistic           = "Sum"
+#   threshold           = 0
+#   alarm_description   = "Fires when ingestion has any invocation errors"
+#   treat_missing_data  = "notBreaching"
+
+#   dimensions = {
+#     FunctionName = module.lambda_ingestion.function_name
+#   }
+
+#   alarm_actions = [module.alerts.arn]
+# }
+
+
+module "orchestration-error-alarm" {
   source              = "./modules/cloud_watch_alarm"
-  alarm_name          = "${var.project_name}-${var.environment}-ingestion-errors"
+  alarm_name          = "${var.project_name}-${var.environment}-orchestration-error"
   comparison_operator = "GreaterThanThreshold"
   evaluation_periods  = 1
-  metric_name         = "Errors"
-  namespace           = "AWS/Lambda"
+  metric_name         = "ExecutionsFailed"
+  namespace           = "AWS/States"
   period              = 300
   statistic           = "Sum"
   threshold           = 0
-  alarm_description   = "Fires when ingestion has any invocation errors"
+  alarm_description   = "Fires when step function fails"
   treat_missing_data  = "notBreaching"
 
   dimensions = {
-    FunctionName = module.lambda_ingestion.function_name
+    StateMachineArn = module.orchesration.arn
   }
 
   alarm_actions = [module.alerts.arn]
@@ -607,8 +634,7 @@ module "iam_role_lambda_dca" {
         "secretsmanager:GetSecretValue"
       ]
       "resource" : [
-        // todo - create module and replace
-        "arn:aws:secretsmanager:eu-west-1:861580917950:secret:prod/financial/t212-dca-automation-UqUvlT"
+        module.t212_dca_secret.arn
       ]
 
     },
@@ -769,11 +795,21 @@ module "orchesration" {
 module "silver_positions_table" {
   source = "./modules/glue_catalog_table"
 
-  name          = "silver_t212_positions_test"
+  name          = "silver_t212_positions"
   database_name = module.portfolio_database.name
   location      = "s3://${module.data_lake.bucket_name}/data/trading-212/silver/positions/"
 
   schema = file("${path.root}/schemas/silver_t212_positions.json")
+}
+
+module "silver_account_summary_table" {
+  source = "./modules/glue_catalog_table"
+
+  name          = "silver_t212_account_summary"
+  database_name = module.portfolio_database.name
+  location      = "s3://${module.data_lake.bucket_name}/data/trading-212/silver/account_summary/"
+
+  schema = file("${path.root}/schemas/silver_t212_account_summary.json")
 }
 
 resource "aws_ecr_repository" "t212_automation_image" {
