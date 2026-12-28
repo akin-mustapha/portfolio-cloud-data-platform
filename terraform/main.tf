@@ -634,8 +634,7 @@ module "iam_role_lambda_dca" {
         "secretsmanager:GetSecretValue"
       ]
       "resource" : [
-        // todo - create module and replace
-        "arn:aws:secretsmanager:eu-west-1:861580917950:secret:prod/financial/t212-dca-automation-UqUvlT"
+        module.t212_dca_secret.arn
       ]
 
     },
