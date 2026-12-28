@@ -1,0 +1,686 @@
+[
+    [
+        {
+            "ticker": "UNH_US_EQ",
+            "instrument": {
+                "ticker": "UNH_US_EQ",
+                "name": "UnitedHealth",
+                "isin": "US91324P1021",
+                "currency": "USD"
+            },
+            "reference": "5b02f8a0-5b6e-4a00-bc53-a0e2ee406767",
+            "quantity": 0.36912779,
+            "amount": 0.68,
+            "currency": "EUR",
+            "grossAmountPerShare": 2.32,
+            "amountInEuro": 0.68,
+            "paidOn": "2026-12-15T19:09:18.000+02:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "KO_US_EQ",
+            "instrument": {
+                "ticker": "KO_US_EQ",
+                "name": "Coca-Cola",
+                "isin": "US1912161007",
+                "currency": "USD"
+            },
+            "reference": "e77e9357-b7be-4956-a29d-9bcde4e8e684",
+            "quantity": 0.88051009,
+            "amount": 0.37,
+            "currency": "EUR",
+            "grossAmountPerShare": 0.53,
+            "amountInEuro": 0.37,
+            "paidOn": "2026-12-15T18:08:51.000+02:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "EXXWd_EQ",
+            "instrument": {
+                "ticker": "EXXWd_EQ",
+                "name": "iShares Dow Jones Asia Pacific Select Dividend 50 DE (Dist)",
+                "isin": "DE000A0H0744",
+                "currency": "EUR"
+            },
+            "reference": "92718817-ebe6-4519-8cf7-3a11455c0a61",
+            "quantity": 7.33859997,
+            "amount": 4.25,
+            "currency": "EUR",
+            "grossAmountPerShare": 0.578923,
+            "amountInEuro": 4.25,
+            "paidOn": "2026-12-15T18:02:34.000+02:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "GOOGL_US_EQ",
+            "instrument": {
+                "ticker": "GOOGL_US_EQ",
+                "name": "Alphabet (Class A)",
+                "isin": "US02079K3059",
+                "currency": "USD"
+            },
+            "reference": "d4289b86-4138-407b-8368-8e38fc5ab132",
+            "quantity": 0.72809791,
+            "amount": 0.13,
+            "currency": "EUR",
+            "grossAmountPerShare": 0.22,
+            "amountInEuro": 0.13,
+            "paidOn": "2026-12-14T13:16:16.000+02:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "SNE_US_EQ",
+            "instrument": {
+                "ticker": "SNE_US_EQ",
+                "name": "Sony",
+                "isin": "US8356993076",
+                "currency": "USD"
+            },
+            "reference": "37c65efe-a529-4612-8b7a-dcc85c990367",
+            "quantity": 0.81841811,
+            "amount": 0.07,
+            "currency": "EUR",
+            "grossAmountPerShare": 0.108404,
+            "amountInEuro": 0.07,
+            "paidOn": "2026-12-11T17:28:53.000+02:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "MSFT_US_EQ",
+            "instrument": {
+                "ticker": "MSFT_US_EQ",
+                "name": "Microsoft",
+                "isin": "US5949181045",
+                "currency": "USD"
+            },
+            "reference": "bf3c7241-e5ce-41fb-b663-09593d530d48",
+            "quantity": 0.41869232,
+            "amount": 0.32,
+            "currency": "EUR",
+            "grossAmountPerShare": 0.98,
+            "amountInEuro": 0.32,
+            "paidOn": "2026-12-10T19:22:11.000+02:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "CHVd_EQ",
+            "instrument": {
+                "ticker": "CHVd_EQ",
+                "name": "Chevron",
+                "isin": "US1667641005",
+                "currency": "EUR"
+            },
+            "reference": "5c0b6f97-fc3b-4996-ba84-6c3b8e098ddb",
+            "quantity": 0.41125983,
+            "amount": 0.57,
+            "currency": "EUR",
+            "grossAmountPerShare": 1.6354882576,
+            "amountInEuro": 0.57,
+            "paidOn": "2026-12-10T18:32:24.000+02:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "IWDPl_EQ",
+            "instrument": {
+                "ticker": "IWDPl_EQ",
+                "name": "iShares Developed Markets Property Yield (Dist)",
+                "isin": "IE00B1FZS350",
+                "currency": "GBX"
+            },
+            "reference": "6978eb1b-4c8e-41e7-ad8e-3e3834694ad5",
+            "quantity": 9.82149246,
+            "amount": 1.57,
+            "currency": "EUR",
+            "grossAmountPerShare": 13.3267069348,
+            "amountInEuro": 1.57,
+            "paidOn": "2026-11-30T16:51:38.000+02:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "IH2Ol_EQ",
+            "instrument": {
+                "ticker": "IH2Ol_EQ",
+                "name": "iShares Global Water (Dist)",
+                "isin": "IE00B1TXK627",
+                "currency": "GBX"
+            },
+            "reference": "38401391-c3e2-4904-a7a0-d0784920afaf",
+            "quantity": 2.08306541,
+            "amount": 0.85,
+            "currency": "EUR",
+            "grossAmountPerShare": 34.1157580855,
+            "amountInEuro": 0.85,
+            "paidOn": "2026-11-30T16:34:22.000+02:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "BMT1d_EQ",
+            "instrument": {
+                "ticker": "BMT1d_EQ",
+                "name": "British American Tobacco",
+                "isin": "GB0002875804",
+                "currency": "EUR"
+            },
+            "reference": "f8064bad-ee65-476e-8d7e-4b53f59e3f99",
+            "quantity": 1.03483277,
+            "amount": 0.76,
+            "currency": "EUR",
+            "grossAmountPerShare": 0.7337757229,
+            "amountInEuro": 0.76,
+            "paidOn": "2026-11-06T13:44:32.000+02:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "EXH1d_EQ",
+            "instrument": {
+                "ticker": "EXH1d_EQ",
+                "name": "iShares STOXX Europe 600 Oil & Gas DE (Dist)",
+                "isin": "DE000A0H08M3",
+                "currency": "EUR"
+            },
+            "reference": "5d9d08a9-494f-47a8-bad3-d77f130faaca",
+            "quantity": 4.30202127,
+            "amount": 2.43,
+            "currency": "EUR",
+            "grossAmountPerShare": 0.563845,
+            "amountInEuro": 2.43,
+            "paidOn": "2026-10-15T16:03:39.000+03:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "TSM_US_EQ",
+            "instrument": {
+                "ticker": "TSM_US_EQ",
+                "name": "Taiwan Semiconductor Manufacturing",
+                "isin": "US8740391003",
+                "currency": "USD"
+            },
+            "reference": "4110ae1c-ae77-4a88-b250-34c8d487fc2c",
+            "quantity": 0.29367416,
+            "amount": 0.23,
+            "currency": "EUR",
+            "grossAmountPerShare": 1.096251,
+            "amountInEuro": 0.23,
+            "paidOn": "2026-10-08T15:25:27.000+03:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "KO_US_EQ",
+            "instrument": {
+                "ticker": "KO_US_EQ",
+                "name": "Coca-Cola",
+                "isin": "US1912161007",
+                "currency": "USD"
+            },
+            "reference": "0ce9e33a-7f8a-4391-88ef-17594b22a4d9",
+            "quantity": 0.88051009,
+            "amount": 0.35,
+            "currency": "EUR",
+            "grossAmountPerShare": 0.53,
+            "amountInEuro": 0.35,
+            "paidOn": "2026-10-01T16:59:08.000+03:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "NVDd_EQ",
+            "instrument": {
+                "ticker": "NVDd_EQ",
+                "name": "Nvidia",
+                "isin": "US67066G1040",
+                "currency": "EUR"
+            },
+            "reference": "035824ad-0afc-4db0-9b48-fa05bc15a43b",
+            "quantity": 1.23705793,
+            "amount": 0.23,
+            "currency": "EUR",
+            "grossAmountPerShare": 0.2208753733,
+            "amountInEuro": 0.23,
+            "paidOn": "2026-10-01T16:52:32.000+03:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "NKE_US_EQ",
+            "instrument": {
+                "ticker": "NKE_US_EQ",
+                "name": "Nike",
+                "isin": "US6541061031",
+                "currency": "USD"
+            },
+            "reference": "ede220dd-dbe0-42ac-8b7e-b2072e56b3a9",
+            "quantity": 0.31626069,
+            "amount": 0.1,
+            "currency": "EUR",
+            "grossAmountPerShare": 0.41,
+            "amountInEuro": 0.1,
+            "paidOn": "2026-10-01T16:37:32.000+03:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "EUNYd_EQ",
+            "instrument": {
+                "ticker": "EUNYd_EQ",
+                "name": "iShares EM Dividend (Dist)",
+                "isin": "IE00B652H904",
+                "currency": "EUR"
+            },
+            "reference": "4b1fd43d-2e4d-4308-9488-fa0123aadcd1",
+            "quantity": 11.16461999,
+            "amount": 3.39,
+            "currency": "EUR",
+            "grossAmountPerShare": 0.3033801948,
+            "amountInEuro": 3.39,
+            "paidOn": "2026-09-30T22:26:10.000+03:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "IDVYa_EQ",
+            "instrument": {
+                "ticker": "IDVYa_EQ",
+                "name": "iShares Euro Dividend (Dist)",
+                "isin": "IE00B0M62S72",
+                "currency": "EUR"
+            },
+            "reference": "1861da1b-117e-4f24-aa07-6dd5e0442519",
+            "quantity": 7.19347769,
+            "amount": 2.39,
+            "currency": "EUR",
+            "grossAmountPerShare": 0.3323,
+            "amountInEuro": 2.39,
+            "paidOn": "2026-09-30T20:04:42.000+03:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "VUSAl_EQ",
+            "instrument": {
+                "ticker": "VUSAl_EQ",
+                "name": "Vanguard S&P 500 (Dist)",
+                "isin": "IE00B3XXRP09",
+                "currency": "GBP"
+            },
+            "reference": "1524a27c-c7f7-4aae-a775-44376bad5052",
+            "quantity": 6.29334815,
+            "amount": 1.72,
+            "currency": "EUR",
+            "grossAmountPerShare": 0.2337001812,
+            "amountInEuro": 1.72,
+            "paidOn": "2026-09-30T18:21:05.000+03:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "UNH_US_EQ",
+            "instrument": {
+                "ticker": "UNH_US_EQ",
+                "name": "UnitedHealth",
+                "isin": "US91324P1021",
+                "currency": "USD"
+            },
+            "reference": "26b030ad-b7f2-43e8-b3ba-e366d41259a8",
+            "quantity": 0.36912779,
+            "amount": 0.63,
+            "currency": "EUR",
+            "grossAmountPerShare": 2.32,
+            "amountInEuro": 0.63,
+            "paidOn": "2026-09-22T15:56:33.000+03:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "EXXWd_EQ",
+            "instrument": {
+                "ticker": "EXXWd_EQ",
+                "name": "iShares Dow Jones Asia Pacific Select Dividend 50 DE (Dist)",
+                "isin": "DE000A0H0744",
+                "currency": "EUR"
+            },
+            "reference": "4bb5c9ee-43fd-4e1b-b5c2-dfab0413c139",
+            "quantity": 6.41963421,
+            "amount": 2.16,
+            "currency": "EUR",
+            "grossAmountPerShare": 0.336248,
+            "amountInEuro": 2.16,
+            "paidOn": "2026-09-15T16:18:32.000+03:00",
+            "type": "DIVIDEND"
+        }
+    ],
+    [
+        {
+            "ticker": "GOOGL_US_EQ",
+            "instrument": {
+                "ticker": "GOOGL_US_EQ",
+                "name": "Alphabet (Class A)",
+                "isin": "US02079K3059",
+                "currency": "USD"
+            },
+            "reference": "cad6329a-d505-441e-9c70-b37df65aeb95",
+            "quantity": 0.72809791,
+            "amount": 0.12,
+            "currency": "EUR",
+            "grossAmountPerShare": 0.22,
+            "amountInEuro": 0.12,
+            "paidOn": "2026-09-14T14:13:24.000+03:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "MSFT_US_EQ",
+            "instrument": {
+                "ticker": "MSFT_US_EQ",
+                "name": "Microsoft",
+                "isin": "US5949181045",
+                "currency": "USD"
+            },
+            "reference": "0f34cbfc-d78b-45c8-8478-9054c45070eb",
+            "quantity": 0.41869232,
+            "amount": 0.28,
+            "currency": "EUR",
+            "grossAmountPerShare": 0.91,
+            "amountInEuro": 0.28,
+            "paidOn": "2026-09-10T18:52:03.000+03:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "CHVd_EQ",
+            "instrument": {
+                "ticker": "CHVd_EQ",
+                "name": "Chevron",
+                "isin": "US1667641005",
+                "currency": "EUR"
+            },
+            "reference": "09a4fda0-746a-445c-ae79-8182dba652d2",
+            "quantity": 0.39694039,
+            "amount": 0.52,
+            "currency": "EUR",
+            "grossAmountPerShare": 1.5290782579,
+            "amountInEuro": 0.52,
+            "paidOn": "2026-09-10T17:45:27.000+03:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "IWDPl_EQ",
+            "instrument": {
+                "ticker": "IWDPl_EQ",
+                "name": "iShares Developed Markets Property Yield (Dist)",
+                "isin": "IE00B1FZS350",
+                "currency": "GBX"
+            },
+            "reference": "59accca1-2702-429d-8802-0ca808c155fa",
+            "quantity": 5.43253992,
+            "amount": 1.03,
+            "currency": "EUR",
+            "grossAmountPerShare": 16.1511773824,
+            "amountInEuro": 1.03,
+            "paidOn": "2026-08-31T14:11:31.000+03:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "BMT1d_EQ",
+            "instrument": {
+                "ticker": "BMT1d_EQ",
+                "name": "British American Tobacco",
+                "isin": "GB0002875804",
+                "currency": "EUR"
+            },
+            "reference": "1e46df9d-8243-4aaa-93a9-bd0fb7945a22",
+            "quantity": 1.03483277,
+            "amount": 0.74,
+            "currency": "EUR",
+            "grossAmountPerShare": 0.7171118863,
+            "amountInEuro": 0.74,
+            "paidOn": "2026-08-14T17:07:01.000+03:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "EXH1d_EQ",
+            "instrument": {
+                "ticker": "EXH1d_EQ",
+                "name": "iShares STOXX Europe 600 Oil & Gas DE (Dist)",
+                "isin": "DE000A0H08M3",
+                "currency": "EUR"
+            },
+            "reference": "fe27c353-5ba1-4a05-b0ec-ff070fe70769",
+            "quantity": 3.54321194,
+            "amount": 0.74,
+            "currency": "EUR",
+            "grossAmountPerShare": 0.208716,
+            "amountInEuro": 0.74,
+            "paidOn": "2026-07-15T17:30:24.000+03:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "TSM_US_EQ",
+            "instrument": {
+                "ticker": "TSM_US_EQ",
+                "name": "Taiwan Semiconductor Manufacturing",
+                "isin": "US8740391003",
+                "currency": "USD"
+            },
+            "reference": "d10c4f32-d364-4195-9b56-8ec989b60619",
+            "quantity": 0.28696352,
+            "amount": 0.19,
+            "currency": "EUR",
+            "grossAmountPerShare": 0.939325,
+            "amountInEuro": 0.19,
+            "paidOn": "2026-07-09T17:07:58.000+03:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "VUSAl_EQ",
+            "instrument": {
+                "ticker": "VUSAl_EQ",
+                "name": "Vanguard S&P 500 (Dist)",
+                "isin": "IE00B3XXRP09",
+                "currency": "GBP"
+            },
+            "reference": "841a3fd6-49cf-4345-ac3b-1483084c3dfe",
+            "quantity": 6.29334815,
+            "amount": 1.79,
+            "currency": "EUR",
+            "grossAmountPerShare": 0.2443479509,
+            "amountInEuro": 1.79,
+            "paidOn": "2026-07-01T18:28:02.000+03:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "KO_US_EQ",
+            "instrument": {
+                "ticker": "KO_US_EQ",
+                "name": "Coca-Cola",
+                "isin": "US1912161007",
+                "currency": "USD"
+            },
+            "reference": "5ea2eba8-020e-4c0d-9928-acc651f528e9",
+            "quantity": 0.67009903,
+            "amount": 0.26,
+            "currency": "EUR",
+            "grossAmountPerShare": 0.53,
+            "amountInEuro": 0.26,
+            "paidOn": "2026-07-01T17:21:04.000+03:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "NKE_US_EQ",
+            "instrument": {
+                "ticker": "NKE_US_EQ",
+                "name": "Nike",
+                "isin": "US6541061031",
+                "currency": "USD"
+            },
+            "reference": "eb84ca7e-f74f-4007-8b7b-24f84bda5296",
+            "quantity": 0.2572771,
+            "amount": 0.08,
+            "currency": "EUR",
+            "grossAmountPerShare": 0.41,
+            "amountInEuro": 0.08,
+            "paidOn": "2026-07-01T17:06:14.000+03:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "IDVYa_EQ",
+            "instrument": {
+                "ticker": "IDVYa_EQ",
+                "name": "iShares Euro Dividend (Dist)",
+                "isin": "IE00B0M62S72",
+                "currency": "EUR"
+            },
+            "reference": "707cd5ba-7e6a-4fcf-9e89-0c2af096609f",
+            "quantity": 5.48993323,
+            "amount": 3.88,
+            "currency": "EUR",
+            "grossAmountPerShare": 0.706,
+            "amountInEuro": 3.88,
+            "paidOn": "2026-06-30T20:59:32.000+03:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "SHELl_EQ",
+            "instrument": {
+                "ticker": "SHELl_EQ",
+                "name": "Shell",
+                "isin": "GB00BP6MXD84",
+                "currency": "GBX"
+            },
+            "reference": "2a98b9b5-49b9-420b-9c9b-3c60a7c4763c",
+            "quantity": 1.26874369,
+            "amount": 0.43,
+            "currency": "EUR",
+            "grossAmountPerShare": 29.18,
+            "amountInEuro": 0.43,
+            "paidOn": "2026-06-30T19:32:34.000+03:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "EUNYd_EQ",
+            "instrument": {
+                "ticker": "EUNYd_EQ",
+                "name": "iShares EM Dividend (Dist)",
+                "isin": "IE00B652H904",
+                "currency": "EUR"
+            },
+            "reference": "51e52357-e31a-4f28-82c6-44c85afda222",
+            "quantity": 8.4273624,
+            "amount": 2.39,
+            "currency": "EUR",
+            "grossAmountPerShare": 0.2830793553,
+            "amountInEuro": 2.39,
+            "paidOn": "2026-06-30T19:29:37.000+03:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "NVDd_EQ",
+            "instrument": {
+                "ticker": "NVDd_EQ",
+                "name": "Nvidia",
+                "isin": "US67066G1040",
+                "currency": "EUR"
+            },
+            "reference": "968619dd-60c5-425c-9afd-55edb7132e1a",
+            "quantity": 0.7455805,
+            "amount": 0.14,
+            "currency": "EUR",
+            "grossAmountPerShare": 0.2196991001,
+            "amountInEuro": 0.14,
+            "paidOn": "2026-06-26T20:53:45.000+03:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "FB_US_EQ",
+            "instrument": {
+                "ticker": "FB_US_EQ",
+                "name": "Meta Platforms",
+                "isin": "US30303M1027",
+                "currency": "USD"
+            },
+            "reference": "0cc074e1-aed9-470e-b3ed-b3a08a00535e",
+            "quantity": 0.02719727,
+            "amount": 0.01,
+            "currency": "EUR",
+            "grossAmountPerShare": 0.525,
+            "amountInEuro": 0.01,
+            "paidOn": "2026-06-25T17:30:49.000+03:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "UNH_US_EQ",
+            "instrument": {
+                "ticker": "UNH_US_EQ",
+                "name": "UnitedHealth",
+                "isin": "US91324P1021",
+                "currency": "USD"
+            },
+            "reference": "ec00eeae-0868-4b0e-9617-a859c35962ee",
+            "quantity": 0.27553076,
+            "amount": 0.48,
+            "currency": "EUR",
+            "grossAmountPerShare": 2.32,
+            "amountInEuro": 0.48,
+            "paidOn": "2026-06-23T14:41:04.000+03:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "SFGYY_US_EQ",
+            "instrument": {
+                "ticker": "SFGYY_US_EQ",
+                "name": "Sony Financial Group",
+                "isin": "US83571B1008",
+                "currency": "USD"
+            },
+            "reference": "2571905d-1b9c-4447-ac10-941ec9eed5de",
+            "quantity": 1.66817477,
+            "amount": 0.17,
+            "currency": "EUR",
+            "grossAmountPerShare": 0.118535,
+            "amountInEuro": 0.17,
+            "paidOn": "2026-06-18T15:28:06.000+03:00",
+            "type": "DIVIDEND_MANUFACTURED_PAYMENT"
+        },
+        {
+            "ticker": "EQQQl_EQ",
+            "instrument": {
+                "ticker": "EQQQl_EQ",
+                "name": "Invesco EQQQ Nasdaq-100 (Dist)",
+                "isin": "IE0032077012",
+                "currency": "GBX"
+            },
+            "reference": "df987e61-b436-4ba1-8a69-51fd41ecd153",
+            "quantity": 0.15137269,
+            "amount": 0.06,
+            "currency": "EUR",
+            "grossAmountPerShare": 35.2066115703,
+            "amountInEuro": 0.06,
+            "paidOn": "2026-06-18T15:10:23.000+03:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "EA_US_EQ",
+            "instrument": {
+                "ticker": "EA_US_EQ",
+                "name": "Electronic Arts",
+                "isin": "US2855121099",
+                "currency": "USD"
+            },
+            "reference": "32c587b9-96c0-4696-8308-0fe8e8640132",
+            "quantity": 0.07460437,
+            "amount": 0.01,
+            "currency": "EUR",
+            "grossAmountPerShare": 0.19,
+            "amountInEuro": 0.01,
+            "paidOn": "2026-06-17T14:39:16.000+03:00",
+            "type": "DIVIDEND"
+        },
+        {
+            "ticker": "GOOGL_US_EQ",
+            "instrument": {
+                "ticker": "GOOGL_US_EQ",
+                "name": "Alphabet (Class A)",
+                "isin": "US02079K3059",
+                "currency": "USD"
+            },
+            "reference": "067a473e-4e8a-42f3-9ed7-e7aaf175e6b6",
+            "quantity": 0.43646798,
+            "amount": 0.07,
+            "currency": "EUR",
+            "grossAmountPerShare": 0.22,
+            "amountInEuro": 0.07,
+            "paidOn": "2026-06-15T18:21:26.000+03:00",
+            "type": "DIVIDEND"
+        }
+    ]
+]

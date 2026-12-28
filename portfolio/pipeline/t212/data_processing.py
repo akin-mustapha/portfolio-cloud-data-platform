@@ -550,6 +550,6 @@ def lambda_handler(event, context):
 if __name__ == "__main__":
     event = {
         "from_date": "2026-06-15",
-        "to_date": "2026-10-25",
+        "to_date": "2026-12-28",
     }
     main(event)

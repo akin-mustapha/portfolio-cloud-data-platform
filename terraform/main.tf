@@ -790,11 +790,21 @@ module "orchesration" {
 module "silver_positions_table" {
   source = "./modules/glue_catalog_table"
 
-  name          = "silver_t212_positions_test"
+  name          = "silver_t212_positions"
   database_name = module.portfolio_database.name
   location      = "s3://${module.data_lake.bucket_name}/data/trading-212/silver/positions/"
 
   schema = file("${path.root}/schemas/silver_t212_positions.json")
+}
+
+module "silver_account_summary_table" {
+  source = "./modules/glue_catalog_table"
+
+  name          = "silver_t212_account_summary"
+  database_name = module.portfolio_database.name
+  location      = "s3://${module.data_lake.bucket_name}/data/trading-212/silver/account_summary/"
+
+  schema = file("${path.root}/schemas/silver_t212_account_summary.json")
 }
 
 resource "aws_ecr_repository" "t212_automation_image" {
