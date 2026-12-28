@@ -205,21 +205,42 @@ module "alerts" {
 }
 
 // cloud watch alarm
-module "ingestion-errors" {
+# module "ingestion-errors" {
+#   source              = "./modules/cloud_watch_alarm"
+#   alarm_name          = "${var.project_name}-${var.environment}-ingestion-errors"
+#   comparison_operator = "GreaterThanThreshold"
+#   evaluation_periods  = 1
+#   metric_name         = "Errors"
+#   namespace           = "AWS/Lambda"
+#   period              = 300
+#   statistic           = "Sum"
+#   threshold           = 0
+#   alarm_description   = "Fires when ingestion has any invocation errors"
+#   treat_missing_data  = "notBreaching"
+
+#   dimensions = {
+#     FunctionName = module.lambda_ingestion.function_name
+#   }
+
+#   alarm_actions = [module.alerts.arn]
+# }
+
+
+module "orchestration-error-alarm" {
   source              = "./modules/cloud_watch_alarm"
-  alarm_name          = "${var.project_name}-${var.environment}-ingestion-errors"
+  alarm_name          = "${var.project_name}-${var.environment}-orchestration-error"
   comparison_operator = "GreaterThanThreshold"
   evaluation_periods  = 1
-  metric_name         = "Errors"
-  namespace           = "AWS/Lambda"
+  metric_name         = "ExecutionsFailed"
+  namespace           = "AWS/States"
   period              = 300
   statistic           = "Sum"
   threshold           = 0
-  alarm_description   = "Fires when ingestion has any invocation errors"
+  alarm_description   = "Fires when step function fails"
   treat_missing_data  = "notBreaching"
 
   dimensions = {
-    FunctionName = module.lambda_ingestion.function_name
+    StateMachineArn = module.orchesration.arn
   }
 
   alarm_actions = [module.alerts.arn]
