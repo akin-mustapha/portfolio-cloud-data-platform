@@ -97,8 +97,8 @@ def ingestion_historical_data(
     return results
 
 results = ingestion_historical_data(url
-                                    , '21641310ZKhWeXUaqrPunArEmEoRgVrRlWfUZ'
-                                    , 'DcpsT2BEGTmv_qKlq9Nm8WobwnGcnFpCJeBUEE1sO3Q'
+                                    , 'api_token'
+                                    , 'secret_token'
                                     , backfills_flag=False
                                     , page_count=4)
 
