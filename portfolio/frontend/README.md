@@ -113,7 +113,7 @@ npm install recharts
 ## Run React
 
 ```sh
-cd frontend/v1 && npm run dev
+cd frontend/portfolio_dashboard && npm run dev
 ```
 
 ## Troubleshooting
@@ -121,7 +121,7 @@ cd frontend/v1 && npm run dev
 Error after executing
 
 ```sh
-npm create vite@latest ./portfolio-dashboard -- --template react-ts
+npm create vite@latest ./portfolio_dashboard -- --template react-ts
 ```
 
 ```txt
