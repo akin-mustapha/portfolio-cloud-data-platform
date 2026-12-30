@@ -14,15 +14,12 @@ import awswrangler as wr
 import boto3
 from boto3.dynamodb.conditions import Attr
 from botocore.exceptions import ClientError
-from pydantic_settings import (
-    BaseSettings,
-    SettingsConfigDict,
-)
-from pydantic import BaseModel, Field
 import pandas as pd
 
 import os
 from dotenv import load_dotenv
+
+from .models import APISecret, Asset, Position, Settings, Account
 
 load_dotenv(".env")
 
@@ -48,44 +45,13 @@ except ImportError:
 logger = logging.getLogger()
 logger.setLevel(LOG_LEVEL)
 
-class Settings(BaseSettings):
-    api_domain: str
-    api_endpoint: str
-    api_secret_id: str
-    database: str
-    log_database: str
-    log_table: str
-    notification_email: str
-
-
 session = boto3.session.Session()
 
 # ==========================================
 # HELPER FUNCTIONS
 # ==========================================
-
-class APISecret(BaseModel):
-    secret_id: str
-    api_token: str
-    secret_token: str
-
-class Asset(BaseModel):
-    ticker: str
-    equity: float
-    interval_days: int = 4
-    drawdown_multiple: float = 0.5
-    max_drawdown_threshold: float
-    min_drawdown_threshold: float
     
-class Position(BaseModel):
-    ticker: str
-    change_pct: float
-    current_value: float
-    avg_value_7d: float
-    current_price: float
-
-    
-def get_secret(secret_id: str):
+def get_secret(secret_id: str) -> APISecret:
     """Fetch API tokens from AWS Secrets Manager."""
     logger.info(
         "[get_secret] Retrieving API secret_id: %s",
@@ -131,7 +97,7 @@ def get_secret(secret_id: str):
     )
 
 
-def get_latest_position(ticker: str, database: str, s3_bucket):
+def get_latest_position(ticker: str, database: str, s3_bucket) -> Position:
     """Fetch latest position metrics and current price from Athena."""
 
     logger.info(
@@ -174,12 +140,21 @@ def get_latest_position(ticker: str, database: str, s3_bucket):
             ticker,
         )
 
-        return {
-            "change_pct": float(df["daily_value_change_pct"].iloc[0]),
-            "current_value": float(df["current_value"].iloc[0]),
-            "avg_value_7d": float(df["avg_value_7d"].iloc[0]),
-            "current_price": current_price,
-        }
+        # return {
+        #     "change_pct": float(df["daily_value_change_pct"].iloc[0]),
+        #     "current_value": float(df["current_value"].iloc[0]),
+        #     "avg_value_7d": float(df["avg_value_7d"].iloc[0]),
+        #     "current_price": current_price,
+        # }
+        
+        return Position(
+            ticker=ticker,
+            change_pct=float(df["daily_value_change_pct"].iloc[0]),
+            current_value=float(df["current_value"].iloc[0]),
+            avg_value_7d=float(df["avg_value_7d"].iloc[0]),
+            current_price=current_price,
+        )
+        
     except Exception as e:
         logger.error(
             "[get_latest_position] Athena query failed: %s",
@@ -188,8 +163,7 @@ def get_latest_position(ticker: str, database: str, s3_bucket):
         return None
 
 
-def get_account_summary(database: str, s3_bucket):
-    ...
+def get_account_summary(database: str, s3_bucket) -> Account:
     # 1 Read last account summary value from Athena
     logger.info(
         "[get_account_summary] Fetching account summary"
@@ -482,7 +456,8 @@ def load_dca_asset_config(bucket, key) -> List[Asset]:
     dca_config = yaml.load(response["Body"].read(), Loader=yaml.Loader)
     
     return [Asset(**asset) for asset in dca_config.get("assets", {})]
-    
+
+ 
 def dca_asset(asset: Asset, api_secret: APISecret, api_domain: str, api_endpoint: str):
     
     now = datetime.now(timezone.utc)
@@ -690,6 +665,5 @@ def dca():
 
 if __name__ == "__main__":
     print("Starting local execution...")
-
     result = dca()
     print("Execution Result:", result)
