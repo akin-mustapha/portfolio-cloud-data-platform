@@ -34,7 +34,8 @@ export function SectionCards( { data } ) {
         <CardHeader>
           <CardDescription>Total Value</CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            {total_value}
+            xxxxxxx
+            {/* {total_value} */}
           </CardTitle>
           <CardAction>
             <Badge variant="outline">
@@ -57,7 +58,8 @@ export function SectionCards( { data } ) {
         <CardHeader>
           <CardDescription>Total Value Invested</CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            {total_value_invested}
+            xxxxxx
+            {/* {total_value_invested} */}
           </CardTitle>
           <CardAction>
             <Badge variant="outline">
@@ -80,7 +82,8 @@ export function SectionCards( { data } ) {
         <CardHeader>
           <CardDescription>Total Return</CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            {realized_profit_loss}
+            xxxxxxxx
+            {/* {realized_profit_loss} */}
           </CardTitle>
           <CardAction>
             <Badge variant="outline">
