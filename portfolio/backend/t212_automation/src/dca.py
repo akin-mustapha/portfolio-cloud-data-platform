@@ -7,20 +7,19 @@ from urllib.parse import urljoin
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 from uuid import uuid4
+from typing import List
+import yaml
 
 import awswrangler as wr
 import boto3
 from boto3.dynamodb.conditions import Attr
 from botocore.exceptions import ClientError
-from pydantic_settings import (
-    BaseSettings,
-    SettingsConfigDict,
-)
-from pydantic import BaseModel, Field
 import pandas as pd
 
 import os
 from dotenv import load_dotenv
+
+from .models import APISecret, Asset, Position, Settings, Account
 
 load_dotenv(".env")
 
@@ -46,35 +45,13 @@ except ImportError:
 logger = logging.getLogger()
 logger.setLevel(LOG_LEVEL)
 
-
-class Settings(BaseSettings):
-    api_domain: str
-    api_enpoint: str
-    api_secret_id: str
-    ticker: str
-    equtity: float
-    max_drawdown_threshold: float
-    min_drawdown_threshold: float
-    database: str
-    log_database: str
-    log_table: str
-    notification_email: str
-
-
 session = boto3.session.Session()
 
 # ==========================================
 # HELPER FUNCTIONS
 # ==========================================
-
-
-class APISecret(BaseModel):
-    secret_id: str
-    api_token: str
-    secret_token: str
-
-
-def get_secret(secret_id: str):
+    
+def get_secret(secret_id: str) -> APISecret:
     """Fetch API tokens from AWS Secrets Manager."""
     logger.info(
         "[get_secret] Retrieving API secret_id: %s",
@@ -113,11 +90,6 @@ def get_secret(secret_id: str):
 
     secret = json.loads(response["SecretString"])
 
-    # return (
-    #     secret.get("T212_API_TOKEN"),
-    #     secret.get("T212_SECRET_TOKEN"),
-    # )
-
     return APISecret(
         secret_id=secret_id,
         api_token=secret.get("T212_API_TOKEN"),
@@ -125,15 +97,7 @@ def get_secret(secret_id: str):
     )
 
 
-class Position(BaseModel):
-    ticker: str
-    change_pct: float
-    current_value: float
-    avg_value_7d: float
-    current_price: float
-
-
-def get_latest_position(ticker: str, database: str, s3_bucket):
+def get_latest_position(ticker: str, database: str, s3_bucket) -> Position:
     """Fetch latest position metrics and current price from Athena."""
 
     logger.info(
@@ -156,6 +120,7 @@ def get_latest_position(ticker: str, database: str, s3_bucket):
             s3_output=f"s3://{s3_bucket}/query-results/",
             ctas_approach=False,
         )
+        
         if df.empty:
             logger.warning(
                 "Athena query returned 0 rows for ticker: %s",
@@ -175,18 +140,100 @@ def get_latest_position(ticker: str, database: str, s3_bucket):
             ticker,
         )
 
-        return {
-            "change_pct": float(df["daily_value_change_pct"].iloc[0]),
-            "current_value": float(df["current_value"].iloc[0]),
-            "avg_value_7d": float(df["avg_value_7d"].iloc[0]),
-            "current_price": current_price,
-        }
+        # return {
+        #     "change_pct": float(df["daily_value_change_pct"].iloc[0]),
+        #     "current_value": float(df["current_value"].iloc[0]),
+        #     "avg_value_7d": float(df["avg_value_7d"].iloc[0]),
+        #     "current_price": current_price,
+        # }
+        
+        return Position(
+            ticker=ticker,
+            change_pct=float(df["daily_value_change_pct"].iloc[0]),
+            current_value=float(df["current_value"].iloc[0]),
+            avg_value_7d=float(df["avg_value_7d"].iloc[0]),
+            current_price=current_price,
+        )
+        
     except Exception as e:
         logger.error(
             "[get_latest_position] Athena query failed: %s",
             e,
         )
         return None
+
+
+def get_account_summary(database: str, s3_bucket) -> Account:
+    # 1 Read last account summary value from Athena
+    logger.info(
+        "[get_account_summary] Fetching account summary"
+    )
+
+    sql = f"""
+    SELECT total_value, cash_available_to_trade, ingested_timestamp
+    FROM silver_t212_account_summary
+    ORDER BY ingested_timestamp DESC
+    LIMIT 1;
+    """
+
+    try:
+        df = wr.athena.read_sql_query(
+            sql=sql,
+            database=database,
+            s3_output=f"s3://{s3_bucket}/query-results/",
+            ctas_approach=False,
+        )
+        if df.empty:
+            logger.warning(
+                "Athena query returned 0 rows "
+            )
+            return None
+        return df.to_dict(orient="records")[0]
+    
+    except Exception as e:
+        logger.error(
+            "[get_account_summary] Athena query failed: %s",
+            e,
+        )
+        return None
+
+
+def get_last_trade_date(
+    table_name: str,
+    ticker: str,
+):
+    """Record executed trade entry with calculated quantity into DynamoDB."""
+
+    logger.info(
+        "[get_last_trade_date] Retrieving trade, table: %s",
+        table_name,
+    )
+
+    now = datetime.now(timezone.utc)
+    trades = None
+
+    try:
+        dynamodb = boto3.resource("dynamodb")
+        table = dynamodb.Table(table_name)
+        response = table.scan(FilterExpression=Attr("asset").eq(ticker))
+
+        trades = response.get("Items")
+    except Exception as e:
+        logger.error(
+            "[get_last_trade_date] DynamoDB read failed: %s",
+            e,
+        )
+        trades = None
+    
+    if not trades:
+        return None
+
+    dates = [
+        datetime.fromisoformat(trade["created_datetime"].replace("Z", "+00:00"))
+        for trade in trades
+    ]
+
+    return max(dates)
 
 
 def execute_market_order(
@@ -271,7 +318,7 @@ def execute_market_order(
         return None
 
 
-def log_trade(
+def log_order(
     table_name: str,
     ticker: str,
     value: float,
@@ -281,16 +328,16 @@ def log_trade(
     """Record executed trade entry with calculated quantity into DynamoDB."""
 
     logger.info(
-        "[log_trade] Loggin Trade, table: %s",
+        "[log_order] Loggin Trade, table: %s",
         table_name,
     )
 
     trade = {
-        "trade_id": str(uuid4()),
+        "id": str(uuid4()),
         "vendor": "trading-212",
-        "trader": "T212 DCA Automation",
+        "source": "T212 DCA Automation",
         "asset": ticker,
-        "value": value,
+        "value": (str(round(value, 6)) if value else ""),
         "quantity": (str(round(quantity, 6)) if quantity else ""),
         "additional_info": json.dumps(order_result),
         "created_datetime": datetime.now(timezone.utc).isoformat(),
@@ -302,34 +349,7 @@ def log_trade(
         return trade
     except Exception as e:
         logger.error(
-            "[log_trade] DynamoDB write failed: %s",
-            e,
-        )
-        return None
-
-
-def get_trade(
-    table_name: str,
-    ticker: str,
-):
-    """Record executed trade entry with calculated quantity into DynamoDB."""
-
-    logger.info(
-        "[get_trade] Retrieving trade, table: %s",
-        table_name,
-    )
-
-    now = datetime.now(timezone.utc)
-
-    try:
-        dynamodb = boto3.resource("dynamodb")
-        table = dynamodb.Table(table_name)
-        response = table.scan(FilterExpression=Attr("asset").eq(ticker))
-
-        return response.get("Items")
-    except Exception as e:
-        logger.error(
-            "[get_trade] DynamoDB read failed: %s",
+            "[log_order] DynamoDB write failed: %s",
             e,
         )
         return None
@@ -337,12 +357,7 @@ def get_trade(
 
 def send_notification(
     recipient_email: str,
-    ticker: str,
-    equity: float,
-    quantity: float,
-    change_pct: float,
-    current_price: float,
-    order_result: dict,
+    dca_results: list[dict],
 ):
     """Send an email notification after a successful market order."""
     logger.info(
@@ -357,25 +372,37 @@ def send_notification(
         region_name=REGION_NAME,
     )
 
-    order_id = order_result.get("id", "N/A")
+    # TODO: Better Notification summary, display successul and skipped trades(invalid tikcer, insufficient funds, etc)
+    
+    if len(dca_results) == 0:
+        logger.warning(
+            f"[{send_notification.__name__}] No successful trades to notify."
+        )
+        return None
+    
+    asset_count = len(dca_results)
+    total_equity = sum(result.get("equity", 0) for result in dca_results)
+    min_equity = min(result.get("equity", float("inf")) for result in dca_results)
+    max_equity = max(result.get("equity", 0) for result in dca_results)
+    total_quantity = sum(result.get("quantity", 0) for result in dca_results)
+    min_quantity = min(result.get("quantity", float("inf")) for result in dca_results)
+    max_quantity = max(result.get("quantity", 0) for result in dca_results)
+    min_change_pct = min(result.get("change_pct", float("inf")) for result in dca_results)
+    max_change_pct = max(result.get("change_pct", float("-inf")) for result in dca_results)
 
-    subject = f"T212 DCA Order Executed: {ticker}"
+    subject = f"T212 DCA Execution Notification "
 
     body = f"""
 Trading 212 DCA order executed successfully.
 
-Asset: {ticker}
-Investment: €{equity:.2f}
-Quantity: {quantity:.6f}
-Price used for calculation: €{current_price:.4f}
-Daily change: {change_pct:.2f}%
+Number of assets processed: {asset_count}
+Total equity allocated: {total_equity:.2f}
+Equity range: {min_equity:.2f} - {max_equity:.2f}
+Total quantity purchased: {total_quantity:.2f}
+Quantity range: {min_quantity:.2f} - {max_quantity:.2f}
+Change percentage range: {min_change_pct:.2f}% - {max_change_pct:.2f}%
 
-Trading 212 Order ID: {order_id}
-
-Order response:
-{json.dumps(order_result, indent=2)}
 """
-
     try:
 
         response = ses_client.send_email(
@@ -418,68 +445,33 @@ Order response:
         return None
 
 
-# ==========================================
-# # MAIN ORCHESTRATOR
-# ==========================================
+def load_dca_asset_config(bucket, key) -> List[Asset]:
+    """
+      Load dca configuration file
+    """
+    s3_client = boto3.client('s3')
+    
+    response = s3_client.get_object(Bucket=bucket, Key=key)
+    
+    dca_config = yaml.load(response["Body"].read(), Loader=yaml.Loader)
+    
+    return [Asset(**asset) for asset in dca_config.get("assets", {})]
 
-
-def dca():
-    """Core DCA logic execution."""
-
-    logger.info("=" * 60)
-    logger.info("Trading212 DCA Execution")
-    logger.info("=" * 60)
-
-    settings = Settings(
-        api_domain=T212_URL,
-        api_enpoint="equity/orders/market",
-        api_secret_id=T212_SECRET_NAME,
-        ticker="VWRPl_EQ",
-        equtity=10,
-        max_drawdown_threshold=-1.0,
-        min_drawdown_threshold=-2.5,
-        database=GLUE_DATABASE,
-        log_database=GLUE_DATABASE,
-        log_table=LOG_TABLE,
-        notification_email=NOTIFICATION_EMAIL,
-    )
-    # 1. Credentials
-
-    api_secret: APISecret = get_secret(settings.api_secret_id)
-
-    if not api_secret.api_token or not api_secret.secret_token:
-        return {
-            "statusCode": 500,
-            "body": "Failed to retrieve credentials",
-        }
-
-    # Check if asset has ben purchased in the last 7days
-    trade = get_trade(settings.log_table, settings.ticker)
-    trade_df = pd.DataFrame(trade)
+ 
+def dca_asset(asset: Asset, api_secret: APISecret, api_domain: str, api_endpoint: str):
+    
     now = datetime.now(timezone.utc)
+    last_trade_date = get_last_trade_date(LOG_TABLE, asset.ticker)
 
-    interval_days = 2
-    time_diff = timedelta(days=0)
-    if len(trade_df) >= 1:
-        last_trade_day = (
-            trade_df.groupby(["asset", "vendor"]).created_datetime.max().values[0]
-        )
-        time_diff = now - last_trade_day
+    if last_trade_date:
+        time_diff = now - last_trade_date
 
-    if time_diff < timedelta(days=interval_days) and len(trade_df) >= 1:
-        logger.info(
-            "Asset %s was purchased in the last %d days. Skipping buy.",
-            settings.ticker,
-            interval_days,
-        )
-        return {
-            "statusCode": 200,
-            "body": f"Asset was purchased in the last {interval_days} days. Skipping buy.",
-        }
+        if time_diff < timedelta(days=asset.interval_days):
+            return {"statusCode": 200, "body": "Purchase interval has not elapsed."}
 
     # 2. Athena Position Data
     metrics = get_latest_position(
-        settings.ticker, settings.database, s3_bucket=S3_BUCKET
+        asset.ticker, GLUE_DATABASE, s3_bucket=S3_BUCKET
     )
     if not metrics:
         return {
@@ -493,54 +485,78 @@ def dca():
     current_price = metrics.get("current_price")
 
     # 3. DCA Rule Checks
-    if not (
-        settings.min_drawdown_threshold <= change_pct <= settings.max_drawdown_threshold
-    ):
-        logger.info(
-            "Drawdown %.2f%% outside [%.2f%%, %.2f%%]. Skipping buy.",
-            change_pct,
-            settings.min_drawdown_threshold,
-            settings.max_drawdown_threshold,
-        )
-        return {
-            "statusCode": 200,
-            "body": "Drawdown condition not met",
-        }
+    is_in_drawdown = (
+        asset.min_drawdown_threshold <= change_pct <= asset.max_drawdown_threshold
+    )
 
-    if current_value >= avg_value_7d:
+    is_below_moving_average = (
+        # Todo: Update to use price
+        current_value
+        <= avg_value_7d
+    )
+
+    if is_in_drawdown and is_below_moving_average:
         logger.info(
-            "Current value (%.2f) >= 7d avg (%.2f). Skipping buy.",
+            "Drawdown %.2f%% outside [%.2f%%, %.2f%%]. value (%.2f) >= 7d avg (%.2f)",
+            change_pct,
+            asset.min_drawdown_threshold,
+            asset.max_drawdown_threshold,
             current_value,
             avg_value_7d,
+        )  
+    
+    # 4. Prepare Order
+    # Calculate expected quantity: Quantity = Equity Amount / Current Price
+    equity = asset.equity + (asset.equity * asset.drawdown_multiple)
+
+    calculated_quantity = (
+        (equity / current_price) if (current_price and current_price > 0) else 0.0
+    )
+
+    calculated_quantity = round(equity / current_price, 1)
+    
+    get_account_summary_result = get_account_summary(database=GLUE_DATABASE, s3_bucket=S3_BUCKET)
+    if not get_account_summary_result:
+        return {
+            "statusCode": 500,
+            "body": "Failed to retrieve account summary",
+        }
+    
+    if get_account_summary_result["cash_available_to_trade"] < equity:
+        logger.warning(
+            "Insufficient cash available to trade. Required: %.2f, Available: %.2f",
+            equity,
+            get_account_summary_result["cash_available_to_trade"],
         )
         return {
             "statusCode": 200,
-            "body": "7d Average condition not met",
+            "body": "Insufficient cash available to trade.",
         }
+        
+    if current_price is None or current_price <= 0:
+        logger.error("Invalid current price. Aborting execution.")
+        return {"statusCode": 500, "body": "Invalid market price."}
 
-    # 4. Prepare & Trigger Market Order
-    # Calculate expected quantity: Quantity = Equity Amount / Current Price
-    calculated_quantity = (
-        (settings.equity / current_price)
-        if (current_price and current_price > 0)
-        else 0.0
-    )
+    if calculated_quantity <= 0:
+        raise ValueError("Calculated order quantity must be positive.")
+
     logger.info(
         "Calculated quantity: %s",
         calculated_quantity,
     )
 
     payload = {
-        "ticker": settings.get("ticker"),
-        "quantity": round(calculated_quantity, 4),
+        "ticker": asset.ticker,
+        "quantity": round(calculated_quantity, 6),
         "extendedHours": False,
     }
-
+    
+    # Execute market order
     order_result = execute_market_order(
-        settings.get("api_domain"),
-        settings.get("api_endpoint"),
-        api_token=api_secret.get("api_token"),
-        secret_token=api_secret.get("secret_token"),
+        api_domain,
+        api_endpoint,
+        api_token=api_secret.api_token,
+        secret_token=api_secret.secret_token,
         payload=payload,
     )
 
@@ -551,26 +567,82 @@ def dca():
         }
 
     # 5. Log Trade
-    trade = log_trade(
-        settings.get("log_table"),
-        settings.get("ticker"),
-        settings.get("equity"),
+    trade = log_order(
+        LOG_TABLE,
+        asset.ticker,
+        equity,
         calculated_quantity,
         order_result,
     )
 
     if not trade:
         logger.warning("Order was placed, but failed to log trade to DynamoDB.")
+        
+    return {
+        "ticker": asset.ticker,
+        "equity": equity,
+        "quantity": round(calculated_quantity, 2),
+        "change_pct": round(change_pct, 2),
+    }
+  
 
+# assets = [
+#     Asset(ticker="VWRPl_EQ", equity=15, max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5),
+#     Asset(ticker="IUSNd_EQ", equity=10, max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5),
+#     Asset(ticker="IWSZl_EQ", equity=10, max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5),
+#     Asset(ticker="EXH1_EQ", equity=10, interval_days=20,max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5),
+#     Asset(ticker="XLEP_EQ", equity=10, interval_days=20,max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5),
+#     Asset(ticker="VAGSl_EQ", equity=10, interval_days=20,max_drawdown_threshold=-1.0, min_drawdown_threshold=-2.5)
+# ]
+  
+# ==========================================
+# # MAIN ORCHESTRATOR
+# ==========================================
+
+def dca():
+    """Core DCA logic execution."""
+
+    logger.info("=" * 60)
+    logger.info("Trading212 DCA Execution")
+    logger.info("=" * 60)
+
+    settings = Settings(
+        api_domain=T212_URL,
+        api_endpoint="equity/orders/market",
+        api_secret_id=T212_SECRET_NAME,
+        database=GLUE_DATABASE,
+        log_database=GLUE_DATABASE,
+        log_table=LOG_TABLE,
+        notification_email=NOTIFICATION_EMAIL,
+    )
+
+    # 1. Credentials
+    api_secret: APISecret = get_secret(settings.api_secret_id)
+
+    if not api_secret.api_token or not api_secret.secret_token:
+        return {
+            "statusCode": 500,
+            "body": "Failed to retrieve credentials",
+        }
+        
+    assets: List[Asset] = load_dca_asset_config(bucket=S3_BUCKET, key="resources/dca_configuration.yaml")
+    
+    results = []
+    for asset in assets:
+        logger.info(
+            "Starting DCA execution for asset: %s",
+            asset.ticker,
+        )
+
+        dca_result = dca_asset(asset, api_secret, settings.api_domain, settings.api_endpoint)
+        results.append(dca_result)
+        
+    dca_results = [ x for x in results if ('ticker' in list(x.keys())) ]
+    
     # 6. Send notification
     notification = send_notification(
-        recipient=settings.get("notification_email"),
-        ticker=settings.get("ticker"),
-        equity=settings.get("equity"),
-        quantity=calculated_quantity,
-        change_pct=change_pct,
-        current_price=current_price,
-        order_result=order_result,
+        recipient_email=settings.notification_email,
+        dca_results=dca_results
     )
 
     if not notification:
@@ -585,9 +657,7 @@ def dca():
         "statusCode": 200,
         "body": json.dumps(
             {
-                "status": "order_executed",
-                "trade": trade,
-                "notification_sent": notification is not None,
+                "status": "DCA execution completed",
             }
         ),
     }
@@ -595,20 +665,5 @@ def dca():
 
 if __name__ == "__main__":
     print("Starting local execution...")
-
-    # settings = Settings(
-    #     api_domain=T212_URL,
-    #     api_enpoint="equity/orders/market",
-    #     api_secret_id=T212_SECRET_NAME,
-    #     ticker="VWRPl_EQ",
-    #     equtity=5,
-    #     max_drawdown_threshold=-1.0,
-    #     min_drawdown_threshold=-2.5,
-    #     database=GLUE_DATABASE,
-    #     log_database=GLUE_DATABASE,
-    #     log_table=LOG_TABLE,
-    #     notification_email=NOTIFICATION_EMAIL,
-    # )
-
     result = dca()
     print("Execution Result:", result)
