@@ -49,37 +49,37 @@ module "schedule_europe_open" {
   target_input    = "europe-open"
 }
 
-module "schedule_midday" {
-  source     = "./modules/event_bridge_schedule"
-  name       = "${var.project_name}-${var.environment}-schedule-midday"
-  group_name = "default"
+# module "schedule_midday" {
+#   source     = "./modules/event_bridge_schedule"
+#   name       = "${var.project_name}-${var.environment}-schedule-midday"
+#   group_name = "default"
 
-  flexible_time_window = "OFF"
+#   flexible_time_window = "OFF"
 
-  schedule_expression          = "cron(0 13 ? * MON-FRI *)"
-  schedule_expression_timezone = "Europe/Dublin"
+#   schedule_expression          = "cron(0 13 ? * MON-FRI *)"
+#   schedule_expression_timezone = "Europe/Dublin"
 
-  // Need to update to step function
-  target_arn      = module.orchesration.arn
-  target_role_arn = module.iam_role_schedule.arn
-  target_input    = "midday"
-}
+#   // Need to update to step function
+#   target_arn      = module.orchesration.arn
+#   target_role_arn = module.iam_role_schedule.arn
+#   target_input    = "midday"
+# }
 
-module "schedule_us_close" {
-  source     = "./modules/event_bridge_schedule"
-  name       = "${var.project_name}-${var.environment}-schedule-us-close"
-  group_name = "default"
+# module "schedule_us_close" {
+#   source     = "./modules/event_bridge_schedule"
+#   name       = "${var.project_name}-${var.environment}-schedule-us-close"
+#   group_name = "default"
 
-  flexible_time_window = "OFF"
+#   flexible_time_window = "OFF"
 
-  schedule_expression          = "cron(0 16 ? * MON-FRI *)"
-  schedule_expression_timezone = "Europe/Dublin"
+#   schedule_expression          = "cron(0 16 ? * MON-FRI *)"
+#   schedule_expression_timezone = "Europe/Dublin"
 
-  // Need to update to step function
-  target_arn      = module.orchesration.arn
-  target_role_arn = module.iam_role_schedule.arn
-  target_input    = "us-close"
-}
+#   // Need to update to step function
+#   target_arn      = module.orchesration.arn
+#   target_role_arn = module.iam_role_schedule.arn
+#   target_input    = "us-close"
+# }
 
 // Compute resources
 
