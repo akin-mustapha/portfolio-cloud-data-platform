@@ -32,10 +32,21 @@ docker build \
 
 ```
 
+```sh
+docker build \
+  --platform linux/x86_64 \
+  --provenance=false \
+  --sbom=false \
+  -t 861580917950.dkr.ecr.eu-west-1.amazonaws.com/portfolio-prod/t212-automation:latest .
+
+```
+
 **Push Command:**
 
 ```sh
 docker push 861580917950.dkr.ecr.eu-west-1.amazonaws.com/portfolio-dev/t212-automation:latest
+
+docker push 861580917950.dkr.ecr.eu-west-1.amazonaws.com/portfolio-prod/t212-automation:latest
 ```
 
 **Lambda Update Command:**
@@ -44,6 +55,13 @@ docker push 861580917950.dkr.ecr.eu-west-1.amazonaws.com/portfolio-dev/t212-auto
 aws lambda update-function-code \
   --function-name portfolio-dev-dca \
   --image-uri 861580917950.dkr.ecr.eu-west-1.amazonaws.com/portfolio-dev/t212-automation:latest \
+  --region eu-west-1
+```
+
+```sh
+aws lambda update-function-code \
+  --function-name portfolio-dev-dca \
+  --image-uri 861580917950.dkr.ecr.eu-west-1.amazonaws.com/portfolio-prod/t212-automation:latest \
   --region eu-west-1
 ```
 
