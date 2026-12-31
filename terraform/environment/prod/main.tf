@@ -5,14 +5,14 @@ provider "aws" {
 // Glue
 
 module "portfolio_database" {
-  source = "../../modules/glue_catalog_database"
+  source = "./modules/glue_catalog_database"
   name   = "${var.project_name}-${var.environment}"
 }
 
 // Storage
 
 module "data_lake" {
-  source      = "../../modules/s3"
+  source      = "./modules/s3"
   bucket_name = "${var.project_name}-${var.environment}-data-lake"
   tags        = local.common_tags
 }
@@ -20,13 +20,13 @@ module "data_lake" {
 // Secret Manager
 
 module "t212_dca_secret" {
-  source      = "../../modules/secret_manager"
+  source      = "./modules/secret_manager"
   secret_name = "${var.environment}/${var.project_name}/trading-212-dca"
 
 }
 
 module "t212_secret" {
-  source      = "../../modules/secret_manager"
+  source      = "./modules/secret_manager"
   secret_name = "${var.environment}/${var.project_name}/trading-212"
 
 }
@@ -34,7 +34,7 @@ module "t212_secret" {
 // Schedule
 
 module "schedule_europe_open" {
-  source     = "../../modules/event_bridge_schedule"
+  source     = "./modules/event_bridge_schedule"
   name       = "${var.project_name}-${var.environment}-schedule-europe-open"
   group_name = "default"
 
@@ -50,7 +50,7 @@ module "schedule_europe_open" {
 }
 
 module "schedule_midday" {
-  source     = "../../modules/event_bridge_schedule"
+  source     = "./modules/event_bridge_schedule"
   name       = "${var.project_name}-${var.environment}-schedule-midday"
   group_name = "default"
 
@@ -66,7 +66,7 @@ module "schedule_midday" {
 }
 
 module "schedule_us_close" {
-  source     = "../../modules/event_bridge_schedule"
+  source     = "./modules/event_bridge_schedule"
   name       = "${var.project_name}-${var.environment}-schedule-us-close"
   group_name = "default"
 
@@ -84,7 +84,7 @@ module "schedule_us_close" {
 // Compute resources
 
 module "lambda_ingestion" {
-  source = "../../modules/lambda_function"
+  source = "./modules/lambda_function"
 
   function_name         = "${var.project_name}-${var.environment}-ingestion"
   source_file           = "${path.root}/../../../portfolio/pipeline/t212/data_ingestion.py"
@@ -107,7 +107,7 @@ module "lambda_ingestion" {
 }
 
 module "lambda_transformation" {
-  source = "../../modules/lambda_function"
+  source = "./modules/lambda_function"
 
   function_name   = "${var.project_name}-${var.environment}-transformation"
   source_file     = "${path.root}/../../../portfolio/pipeline/t212/data_transformation.py"
@@ -133,7 +133,7 @@ module "lambda_transformation" {
 }
 
 module "lambda_processing" {
-  source = "../../modules/lambda_function"
+  source = "./modules/lambda_function"
 
   function_name   = "${var.project_name}-${var.environment}-processing"
   source_file     = "${path.root}/../../../portfolio/pipeline/t212/data_processing.py"
@@ -158,7 +158,7 @@ module "lambda_processing" {
 }
 
 module "lambda_dca" {
-  source = "../../modules/lambda_function"
+  source = "./modules/lambda_function"
 
   package_type = "Image"
 
@@ -189,7 +189,7 @@ module "lambda_dca" {
 // Database
 
 module "trade_log" {
-  source       = "../../modules/dynamodb"
+  source       = "./modules/dynamodb"
   table_name   = "${var.project_name}-${var.environment}-trade-log"
   billing_mode = "PAY_PER_REQUEST"
   hash_key     = "id"
@@ -205,14 +205,14 @@ module "trade_log" {
 
 // sns
 module "alerts" {
-  source           = "../../modules/sns"
+  source           = "./modules/sns"
   sns_topic_name   = "${var.project_name}-${var.environment}-alerts"
   sns_alerts_email = "akinkunmimustapha1@gmail.com"
 }
 
 // cloud watch alarm
 # module "ingestion-errors" {
-#   source              = "../../modules/cloud_watch_alarm"
+#   source              = "./modules/cloud_watch_alarm"
 #   alarm_name          = "${var.project_name}-${var.environment}-ingestion-errors"
 #   comparison_operator = "GreaterThanThreshold"
 #   evaluation_periods  = 1
@@ -233,7 +233,7 @@ module "alerts" {
 
 
 module "orchestration-error-alarm" {
-  source              = "../../modules/cloud_watch_alarm"
+  source              = "./modules/cloud_watch_alarm"
   alarm_name          = "${var.project_name}-${var.environment}-orchestration-error"
   comparison_operator = "GreaterThanThreshold"
   evaluation_periods  = 1
@@ -255,7 +255,7 @@ module "orchestration-error-alarm" {
 // IAM Role
 
 module "iam_role_schedule" {
-  source          = "../../modules/iam_role"
+  source          = "./modules/iam_role"
   aws_account_id  = var.aws_account_id
   iam_role_name   = "${var.project_name}-${var.environment}-schedule-role"
   iam_policy_name = "${var.project_name}-${var.environment}-schedule-policy"
@@ -286,7 +286,7 @@ module "iam_role_schedule" {
 }
 
 module "iam_role_lambda_ingestion" {
-  source          = "../../modules/iam_role"
+  source          = "./modules/iam_role"
   aws_account_id  = var.aws_account_id
   iam_role_name   = "${var.project_name}-${var.environment}-lambda-ingestion-role"
   iam_policy_name = "${var.project_name}-${var.environment}-lambda-ingestion-policy"
@@ -358,7 +358,7 @@ module "iam_role_lambda_ingestion" {
 }
 
 module "iam_role_lambda_transformation" {
-  source          = "../../modules/iam_role"
+  source          = "./modules/iam_role"
   aws_account_id  = var.aws_account_id
   iam_role_name   = "${var.project_name}-${var.environment}-lambda-transformation-role"
   iam_policy_name = "${var.project_name}-${var.environment}-lambda-transformation-policy"
@@ -471,7 +471,7 @@ module "iam_role_lambda_transformation" {
 }
 
 module "iam_role_lambda_processing" {
-  source          = "../../modules/iam_role"
+  source          = "./modules/iam_role"
   aws_account_id  = var.aws_account_id
   iam_role_name   = "${var.project_name}-${var.environment}-lambda-processing-role"
   iam_policy_name = "${var.project_name}-${var.environment}-lambda-processing-policy"
@@ -600,7 +600,7 @@ module "iam_role_lambda_processing" {
 }
 
 module "iam_role_lambda_dca" {
-  source          = "../../modules/iam_role"
+  source          = "./modules/iam_role"
   aws_account_id  = var.aws_account_id
   iam_role_name   = "${var.project_name}-${var.environment}-lambda-dca-role"
   iam_policy_name = "${var.project_name}-${var.environment}-lambda-dca-policy"
@@ -744,7 +744,7 @@ module "iam_role_lambda_dca" {
 }
 
 module "iam_role_step_function" {
-  source          = "../../modules/iam_role"
+  source          = "./modules/iam_role"
   aws_account_id  = var.aws_account_id
   iam_role_name   = "${var.project_name}-${var.environment}-step-function-role"
   iam_policy_name = "${var.project_name}-${var.environment}-step-function-policy"
@@ -782,7 +782,7 @@ module "iam_role_step_function" {
 // Step Function
 
 module "orchesration" {
-  source = "../../modules/step_function"
+  source = "./modules/step_function"
 
   name     = "${var.project_name}-${var.environment}-pipeline"
   role_arn = module.iam_role_step_function.arn
@@ -793,7 +793,7 @@ module "orchesration" {
 }
 
 module "silver_positions_table" {
-  source = "../../modules/glue_catalog_table"
+  source = "./modules/glue_catalog_table"
 
   name          = "silver_t212_positions"
   database_name = module.portfolio_database.name
@@ -803,7 +803,7 @@ module "silver_positions_table" {
 }
 
 module "silver_account_summary_table" {
-  source = "../../modules/glue_catalog_table"
+  source = "./modules/glue_catalog_table"
 
   name          = "silver_t212_account_summary"
   database_name = module.portfolio_database.name

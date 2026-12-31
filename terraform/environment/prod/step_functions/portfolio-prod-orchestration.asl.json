@@ -8,7 +8,7 @@
       "Output": "{% $states.result.Payload %}",
       "Arguments": {
         "Payload": "{% $states.input %}",
-        "FunctionName": "arn:aws:lambda:eu-west-1:861580917950:function:portfolio-dev-ingestion:$LATEST"
+        "FunctionName": "arn:aws:lambda:eu-west-1:861580917950:function:portfolio-prod-ingestion:$LATEST"
       },
       "Retry": [
         {
@@ -32,7 +32,7 @@
       "Output": "{% $states.result.Payload %}",
       "Arguments": {
         "Payload": "{% $states.input %}",
-        "FunctionName": "arn:aws:lambda:eu-west-1:861580917950:function:portfolio-dev-transformation:$LATEST"
+        "FunctionName": "arn:aws:lambda:eu-west-1:861580917950:function:portfolio-prod-transformation:$LATEST"
       },
       "Retry": [
         {
@@ -56,7 +56,7 @@
       "Output": "{% $states.result.Payload %}",
       "Arguments": {
         "Payload": "{% $states.input %}",
-        "FunctionName": "arn:aws:lambda:eu-west-1:861580917950:function:portfolio-dev-processing:$LATEST"
+        "FunctionName": "arn:aws:lambda:eu-west-1:861580917950:function:portfolio-prod-processing:$LATEST"
       },
       "Retry": [
         {
@@ -80,7 +80,7 @@
       "Output": "{% $states.result.Payload %}",
       "Arguments": {
         "Payload": "{% $states.input %}",
-        "FunctionName": "arn:aws:lambda:eu-west-1:861580917950:function:portfolio-dev-dca:$LATEST"
+        "FunctionName": "arn:aws:lambda:eu-west-1:861580917950:function:portfolio-prod-dca:$LATEST"
       },
       "Retry": [
         {
@@ -103,7 +103,7 @@
       "Resource": "arn:aws:states:::sns:publish",
       "Arguments": {
         "Message": "{% $states.input %}",
-        "TopicArn": "arn:aws:sns:eu-west-1:861580917950:portfolio-dev-alerts"
+        "TopicArn": "arn:aws:sns:eu-west-1:861580917950:portfolio-prod-alerts"
       },
       "End": true
     }
