@@ -445,6 +445,8 @@ def write_fact_positions(
         len(df),
         FACT_PATH,
     )
+    df['ingested_date'] = df['ingested_date'].astype('string')
+    
     wr.s3.to_parquet(
         df=df,
         path=FACT_PATH,
