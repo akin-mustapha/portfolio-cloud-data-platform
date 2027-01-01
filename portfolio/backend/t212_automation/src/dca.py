@@ -479,10 +479,11 @@ def dca_asset(asset: Asset, api_secret: APISecret, api_domain: str, api_endpoint
             "body": "Failed to retrieve position metrics",
         }
 
-    change_pct = metrics["change_pct"]
-    current_value = metrics["current_value"]
-    avg_value_7d = metrics["avg_value_7d"]
-    current_price = metrics.get("current_price")
+    
+    change_pct = metrics.change_pct
+    current_value = metrics.current_value
+    avg_value_7d = metrics.avg_value_7d
+    current_price = metrics.current_price
 
     # 3. DCA Rule Checks
     is_in_drawdown = (
@@ -522,11 +523,11 @@ def dca_asset(asset: Asset, api_secret: APISecret, api_domain: str, api_endpoint
             "body": "Failed to retrieve account summary",
         }
     
-    if get_account_summary_result["cash_available_to_trade"] < equity:
+    if get_account_summary_result.cash_available_to_trade < equity:
         logger.warning(
             "Insufficient cash available to trade. Required: %.2f, Available: %.2f",
             equity,
-            get_account_summary_result["cash_available_to_trade"],
+            get_account_summary_result.cash_available_to_trade,
         )
         return {
             "statusCode": 200,
